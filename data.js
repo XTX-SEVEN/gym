@@ -136,17 +136,6 @@ const INJURIES = [
     ],
     aggravators:["Bilateral barbell deadlift","Wide-stance leg press","Heavy spinal loading (barbell back squats)","Prolonged sitting"],
     rootCause:"Tight right psoas/iliacus + TFL overcompensation + weak right glute medius/max + tight right QL"
-  },
-  {
-    id:3, name:"LEFT Neck — Trigger Point & Thoracic Stiffness",
-    severity:"🟣 Secondary", status:"Will improve as shoulder heals",
-    symptoms:[
-      "Hard knot on back-left side of neck (levator scapulae/upper trap insertion)",
-      "Stiffness from chronic upper trap overuse",
-      "Habit of neck popping and mid-back cracking"
-    ],
-    aggravators:["Neck popping habit","Using pec deck at high speed to crack back","Chronic left upper trap overuse"],
-    rootCause:"Left rotator cuff can't stabilize → left upper trap + levator scapulae overwork → muscle fibers lock into contracted knot"
   }
 ];
 
@@ -164,9 +153,6 @@ const CORRECTIVE_GOALS = [
   {id:10,name:"Deep Core Stability",tag:"Strengthen transverse abdominis & multifidus for spinal protection",injury:2},
   {id:11,name:"TFL & IT Band Release",tag:"Reduce tension in the overworked TFL and IT band on right side",injury:2},
   {id:12,name:"Hip Joint Mobility",tag:"Restore full range of motion in the right hip socket",injury:2},
-  {id:13,name:"Deep Neck Flexor Strength",tag:"Strengthen muscles that oppose the forward head posture",injury:3},
-  {id:14,name:"Thoracic Mobility",tag:"Improve mid-back extension to reduce neck compensation",injury:3},
-  {id:15,name:"Levator Scapulae Release",tag:"Break up the trigger point knot on the left neck",injury:3},
 ];
 
 const ALL_CORRECTIVE_GOAL_IDS = CORRECTIVE_GOALS.map(g=>g.id);
@@ -192,11 +178,8 @@ const CORRECTIVE_EXERCISES = [
   {id:117,name:"Deep Squat Hold (Corrective)",desc:"Bodyweight deep squat, flat feet, hold position for 2-5 minutes",how:"Opens hips, stretches hip flexors under load, builds positional endurance",goals:[12,7],rx:"2 × 60-120s"},
   {id:118,name:"90/90 Hip Stretch",desc:"Sit with front leg 90° and back leg 90°, lean forward over front shin",how:"Targets both internal and external hip rotation simultaneously",goals:[12],rx:"2 × 30s each side"},
   {id:119,name:"Pigeon Stretch",desc:"Front leg bent under torso, back leg extended — lean forward to stretch",how:"Deep external rotation and hip flexor stretch combined",goals:[12,7],rx:"2 × 30s each side"},
-  {id:120,name:"Chin Tucks",desc:"Pull chin straight back making a double chin — hold 5s. Can do against wall for feedback",how:"Strengthens deep neck flexors that oppose forward head posture",goals:[13],rx:"2 × 10 (5s hold)"},
-  {id:121,name:"Tennis Ball Neck Massage",desc:"Place tennis ball between neck knot and wall — apply pressure and hold 60-90s",how:"Direct trigger point release on the levator scapulae knot",goals:[15],rx:"60-90s daily on the knot"},
-  {id:122,name:"Left Neck Stretch",desc:"Tilt right ear toward right shoulder, hold 30s — stretches left levator scapulae",how:"Lengthens the chronically shortened left neck muscles",goals:[15,6],rx:"2 × 30s"},
-  {id:123,name:"Bench Thoracic Extension",desc:"Sit on floor, lean upper back over edge of bench, extend backward",how:"Safe thoracic mobilization — replaces dangerous pec deck back-cracking habit",goals:[14],rx:"2 × 10 slow extensions"},
-  {id:124,name:"Cat-Cow Stretch",desc:"On all fours, alternate between arching back (cow) and rounding back (cat)",how:"Gentle spinal mobilization improving thoracic and lumbar flexibility",goals:[14,12],rx:"2 × 10 slow cycles"},
+  {id:122,name:"Left Neck Stretch",desc:"Tilt right ear toward right shoulder, hold 30s — stretches left levator scapulae",how:"Lengthens chronically shortened left neck muscles and helps relax upper trap",goals:[6],rx:"2 × 30s"},
+  {id:124,name:"Cat-Cow Stretch",desc:"On all fours, alternate between arching back (cow) and rounding back (cat)",how:"Gentle spinal mobilization improving hip and lumbar flexibility",goals:[12],rx:"2 × 10 slow cycles"},
   {id:125,name:"Pallof Press",desc:"Stand sideways to cable, press handle straight out from chest, resist rotation",how:"Anti-rotation core training that protects the spine under asymmetric loads",goals:[10],rx:"2 × 8 each side"},
   {id:126,name:"Active Hang (Scapular)",desc:"Hang from bar, depress shoulder blades (pull shoulders down from ears) without bending arms",how:"Teaches scapular depression under load — directly fixes the pulldown pop",goals:[5,2,4],rx:"2 × 8 (3s hold at bottom)"},
   {id:127,name:"TFL Self-Massage (Plate/Ball)",desc:"Lie on side with weight plate edge or tennis ball under outer hip, roll slowly",how:"Releases the overworked TFL that causes the hip-torso junction cramping",goals:[11],rx:"60-90s each side"},
