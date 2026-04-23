@@ -109,3 +109,96 @@ const EXERCISES = [
   {id:49,name:"Plate Pinch Hold",desc:"Pinch two weight plates together smooth-side-out and hold",how:"Builds pinch grip specifically needed for holding tools, rope & animal parts",skills:[45,9,28]},
   {id:50,name:"Rucked Stair Climbs",desc:"Climb stairs wearing a 40-60 lb weighted vest or backpack",how:"The ultimate mountain preparation — weighted climbing builds every hiking attribute",skills:[37,38,36,34,8]},
 ];
+
+// ============ INJURIES ============
+const INJURIES = [
+  {
+    id:1, name:"LEFT Shoulder — Subacromial Impingement",
+    severity:"🔴 Chronic (1+ year)", status:"Active — corrective phase",
+    symptoms:[
+      "Popping at first 10% of lat pulldown ROM (scapula not seated)",
+      "Popping at end of negative pullup (humeral head shifting)",
+      "Left upper trap compensates on every left-arm exercise",
+      "Left arm weaker than right on external rotation, lateral raise, hammer curl",
+      "Front delt co-contracts during external rotation (body doesn't trust rotator cuff)"
+    ],
+    aggravators:["Overhead pressing (heavy)","Dips","Overhead tricep extensions","Full dead-hang bottom of pullup","Heavy flat bench press"],
+    rootCause:"Tight pec minor + overactive upper trap + weak rotator cuff + weak lower trap + weak serratus anterior"
+  },
+  {
+    id:2, name:"RIGHT Hip & Lower Back — Dysfunction",
+    severity:"🟡 Moderate", status:"Active — corrective phase",
+    symptoms:[
+      "Cramping at right thigh-torso junction during leg press",
+      "Same cramping when spreading legs wide",
+      "Pressure on right side of lower back during barbell deadlift",
+      "Previous sharp injury at same spot 1 year ago"
+    ],
+    aggravators:["Bilateral barbell deadlift","Wide-stance leg press","Heavy spinal loading (barbell back squats)","Prolonged sitting"],
+    rootCause:"Tight right psoas/iliacus + TFL overcompensation + weak right glute medius/max + tight right QL"
+  },
+  {
+    id:3, name:"LEFT Neck — Trigger Point & Thoracic Stiffness",
+    severity:"🟣 Secondary", status:"Will improve as shoulder heals",
+    symptoms:[
+      "Hard knot on back-left side of neck (levator scapulae/upper trap insertion)",
+      "Stiffness from chronic upper trap overuse",
+      "Habit of neck popping and mid-back cracking"
+    ],
+    aggravators:["Neck popping habit","Using pec deck at high speed to crack back","Chronic left upper trap overuse"],
+    rootCause:"Left rotator cuff can't stabilize → left upper trap + levator scapulae overwork → muscle fibers lock into contracted knot"
+  }
+];
+
+// ============ CORRECTIVE GOALS (like gym skills but for injury recovery) ============
+const CORRECTIVE_GOALS = [
+  {id:1,name:"Rotator Cuff Strength",tag:"Rebuild infraspinatus & teres minor to stabilize the shoulder joint",injury:1},
+  {id:2,name:"Lower Trap Activation",tag:"Train lower traps to depress scapula and stop upper trap takeover",injury:1},
+  {id:3,name:"Pec Minor Flexibility",tag:"Stretch the shortened pec minor that pulls the shoulder forward",injury:1},
+  {id:4,name:"Serratus Anterior Activation",tag:"Stabilize the scapula against the ribcage during movement",injury:1},
+  {id:5,name:"Scapular Control",tag:"Achieve smooth, pop-free scapular movement during pulling",injury:1},
+  {id:6,name:"Upper Trap Relaxation",tag:"Break the habit of shrugging during every exercise",injury:1},
+  {id:7,name:"Hip Flexor Flexibility",tag:"Lengthen the shortened right psoas pulling the lumbar spine forward",injury:2},
+  {id:8,name:"Glute Medius Activation",tag:"Wake up the right glute medius to stop TFL from overcompensating",injury:2},
+  {id:9,name:"Glute Max Activation",tag:"Re-engage glute max as the primary hip extensor",injury:2},
+  {id:10,name:"Deep Core Stability",tag:"Strengthen transverse abdominis & multifidus for spinal protection",injury:2},
+  {id:11,name:"TFL & IT Band Release",tag:"Reduce tension in the overworked TFL and IT band on right side",injury:2},
+  {id:12,name:"Hip Joint Mobility",tag:"Restore full range of motion in the right hip socket",injury:2},
+  {id:13,name:"Deep Neck Flexor Strength",tag:"Strengthen muscles that oppose the forward head posture",injury:3},
+  {id:14,name:"Thoracic Mobility",tag:"Improve mid-back extension to reduce neck compensation",injury:3},
+  {id:15,name:"Levator Scapulae Release",tag:"Break up the trigger point knot on the left neck",injury:3},
+];
+
+const ALL_CORRECTIVE_GOAL_IDS = CORRECTIVE_GOALS.map(g=>g.id);
+
+// ============ CORRECTIVE EXERCISES ============
+const CORRECTIVE_EXERCISES = [
+  {id:101,name:"DB Side-Lying External Rotation",desc:"Lie on opposite side, injured arm on top, elbow bent 90°, towel under elbow, rotate outward slowly",how:"Gold standard rotator cuff rehab — lying position eliminates upper trap cheating",goals:[1,5],rx:"2 × 15 each arm (1-2.5 kg), 3s up / 3s down"},
+  {id:102,name:"Full Can Raises",desc:"Arms at 45° from body, thumbs up, raise to shoulder height with near-locked elbows",how:"Targets supraspinatus (rotator cuff) + lower trap activation at top of movement",goals:[1,2],rx:"2 × 15 (3-5 kg), depress scapula before each rep"},
+  {id:103,name:"Face Pulls (Towel Through Cable)",desc:"Loop gym towel through cable clip, pull to face with elbows high, externally rotate at end",how:"Trains rear delts, lower traps & external rotators simultaneously",goals:[1,2,5],rx:"2 × 15 (light), squeeze shoulder blades at end"},
+  {id:104,name:"Pec Minor Wall Stretch",desc:"Forearm on wall at 90°, step forward and rotate torso away to stretch chest",how:"Directly lengthens the shortened pec minor pulling the shoulder forward",goals:[3],rx:"2 × 30s hold each side"},
+  {id:105,name:"Doorway Chest Stretch",desc:"Hands on doorframe at shoulder height, lean forward to stretch both pecs",how:"Bilateral pec stretch opening up the rounded shoulder posture",goals:[3],rx:"2 × 30s hold"},
+  {id:106,name:"Scapular Push-Ups",desc:"In push-up position, keep arms straight, protract then retract shoulder blades only",how:"Directly activates serratus anterior for scapular stability",goals:[4,5],rx:"2 × 12"},
+  {id:107,name:"Serratus Wall Slides",desc:"Back against wall, arms in W position, slide up to Y while keeping contact with wall",how:"Trains serratus + lower trap in the overhead plane safely",goals:[4,2],rx:"2 × 10 slow"},
+  {id:108,name:"Shoulder Blade Squeezes",desc:"Sit or stand, squeeze shoulder blades together and down, hold 5 seconds",how:"Activates mid/lower traps and teaches scapular depression pattern",goals:[2,6],rx:"2 × 10 (5s hold each)"},
+  {id:109,name:"Shrug-and-Drop",desc:"Shrug shoulders up to ears hard, then let them drop completely — feel the release",how:"Teaches upper trap to relax by contracting then fully releasing",goals:[6],rx:"3 × 5 before every exercise"},
+  {id:110,name:"Hip Flexor Stretch (Rear Foot Elevated)",desc:"Back foot on bench, front foot forward, sink hips down to stretch right psoas",how:"Directly lengthens the tight hip flexor pulling the lumbar spine forward",goals:[7,12],rx:"2 × 30s each side"},
+  {id:111,name:"Half-Kneeling Hip Flexor Stretch",desc:"Kneel on right knee, left foot forward, squeeze right glute and push hips forward",how:"Targets psoas with glute activation for reciprocal inhibition",goals:[7],rx:"2 × 30s each side"},
+  {id:112,name:"ClamShells",desc:"Lie on side, knees bent 45°, feet together, open top knee like a clam without rolling hips",how:"Isolates glute medius — the key muscle your TFL is compensating for",goals:[8],rx:"2 × 20 each side"},
+  {id:113,name:"Side-Lying Hip Abduction",desc:"Lie on side, bottom leg bent, top leg straight — lift top leg 45° and hold 2s",how:"Strengthens glute medius in a longer lever position than clamshells",goals:[8],rx:"2 × 15 each side"},
+  {id:114,name:"Glute Bridge",desc:"Lie on back, feet flat, drive hips up squeezing glutes at top, hold 3s",how:"Re-activates glute max before heavy leg work — essential warm-up",goals:[9,10],rx:"2 × 15 (3s hold at top)"},
+  {id:115,name:"Single-Leg Glute Bridge",desc:"Same as glute bridge but one foot lifted — forces each side to work independently",how:"Exposes and corrects left-right glute imbalance",goals:[9,8,10],rx:"2 × 10 each side"},
+  {id:116,name:"Bird Dog",desc:"On all fours, extend opposite arm and leg, hold 5s, return — alternate sides",how:"Trains anti-rotation core stability with zero spinal load",goals:[10,9],rx:"2 × 8 each side (5s hold)"},
+  {id:117,name:"Deep Squat Hold (Corrective)",desc:"Bodyweight deep squat, flat feet, hold position for 2-5 minutes",how:"Opens hips, stretches hip flexors under load, builds positional endurance",goals:[12,7],rx:"2 × 60-120s"},
+  {id:118,name:"90/90 Hip Stretch",desc:"Sit with front leg 90° and back leg 90°, lean forward over front shin",how:"Targets both internal and external hip rotation simultaneously",goals:[12],rx:"2 × 30s each side"},
+  {id:119,name:"Pigeon Stretch",desc:"Front leg bent under torso, back leg extended — lean forward to stretch",how:"Deep external rotation and hip flexor stretch combined",goals:[12,7],rx:"2 × 30s each side"},
+  {id:120,name:"Chin Tucks",desc:"Pull chin straight back making a double chin — hold 5s. Can do against wall for feedback",how:"Strengthens deep neck flexors that oppose forward head posture",goals:[13],rx:"2 × 10 (5s hold)"},
+  {id:121,name:"Tennis Ball Neck Massage",desc:"Place tennis ball between neck knot and wall — apply pressure and hold 60-90s",how:"Direct trigger point release on the levator scapulae knot",goals:[15],rx:"60-90s daily on the knot"},
+  {id:122,name:"Left Neck Stretch",desc:"Tilt right ear toward right shoulder, hold 30s — stretches left levator scapulae",how:"Lengthens the chronically shortened left neck muscles",goals:[15,6],rx:"2 × 30s"},
+  {id:123,name:"Bench Thoracic Extension",desc:"Sit on floor, lean upper back over edge of bench, extend backward",how:"Safe thoracic mobilization — replaces dangerous pec deck back-cracking habit",goals:[14],rx:"2 × 10 slow extensions"},
+  {id:124,name:"Cat-Cow Stretch",desc:"On all fours, alternate between arching back (cow) and rounding back (cat)",how:"Gentle spinal mobilization improving thoracic and lumbar flexibility",goals:[14,12],rx:"2 × 10 slow cycles"},
+  {id:125,name:"Pallof Press",desc:"Stand sideways to cable, press handle straight out from chest, resist rotation",how:"Anti-rotation core training that protects the spine under asymmetric loads",goals:[10],rx:"2 × 8 each side"},
+  {id:126,name:"Active Hang (Scapular)",desc:"Hang from bar, depress shoulder blades (pull shoulders down from ears) without bending arms",how:"Teaches scapular depression under load — directly fixes the pulldown pop",goals:[5,2,4],rx:"2 × 8 (3s hold at bottom)"},
+  {id:127,name:"TFL Self-Massage (Plate/Ball)",desc:"Lie on side with weight plate edge or tennis ball under outer hip, roll slowly",how:"Releases the overworked TFL that causes the hip-torso junction cramping",goals:[11],rx:"60-90s each side"},
+  {id:128,name:"IT Band Foam Roll (Manual)",desc:"Roll outer thigh from hip to knee using a water bottle or manual pressure",how:"Reduces IT band tension connected to TFL overcompensation",goals:[11],rx:"60-90s each side"},
+];
