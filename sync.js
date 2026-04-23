@@ -1,6 +1,15 @@
 // Sync & Workout Module
 let syncCode = localStorage.getItem('gym_sync_code') || '';
-let syncStatus = document.getElementById('syncStatus');
+
+// Always restore from localStorage first
+const savedLocal = localStorage.getItem('gym_selected');
+if (savedLocal) {
+  try {
+    selectedExercises = new Set(JSON.parse(savedLocal));
+    renderExercises();
+    updateProgress();
+  } catch(e) {}
+}
 
 async function loadFromCloud(code) {
   try {
@@ -8,15 +17,19 @@ async function loadFromCloud(code) {
     const d = await r.json();
     if (d.selected && d.selected.length > 0) {
       selectedExercises = new Set(d.selected);
+      localStorage.setItem('gym_selected', JSON.stringify(d.selected));
       renderExercises();
       updateProgress();
       generateRoutine(false);
-      showNonGymAlternatives();
       showSyncMsg('✅ Loaded! ' + d.selected.length + ' exercises synced', 'ok');
     } else {
       showSyncMsg('ℹ️ No saved data for this code yet', 'info');
+      if (selectedExercises.size > 0) generateRoutine(false);
     }
-  } catch(e) { showSyncMsg('⚠️ Offline — using local data', 'warn'); }
+  } catch(e) {
+    showSyncMsg('⚠️ Offline — using local data', 'warn');
+    if (selectedExercises.size > 0) generateRoutine(false);
+  }
 }
 
 async function saveToCloud() {
@@ -27,7 +40,11 @@ async function saveToCloud() {
       headers: {'Content-Type':'application/json'},
       body: JSON.stringify({ selected: [...selectedExercises] })
     });
-  } catch(e) { /* silent fail, local still works */ }
+  } catch(e) {}
+}
+
+function saveLocal() {
+  localStorage.setItem('gym_selected', JSON.stringify([...selectedExercises]));
 }
 
 function showSyncMsg(msg, type) {
@@ -57,10 +74,11 @@ function disconnectSync() {
   showSyncMsg('Disconnected', 'info');
 }
 
-// Override toggleExercise to add sync
+// Override toggleExercise to add sync + localStorage
 const _origToggle = toggleExercise;
 toggleExercise = function(id) {
   _origToggle(id);
+  saveLocal();
   saveToCloud();
 };
 
@@ -68,34 +86,26 @@ toggleExercise = function(id) {
 function generateRoutine(shouldScroll) {
   const panel = document.getElementById('routinePanel');
   const content = document.getElementById('routineContent');
-  if (selectedExercises.size === 0) { 
-    content.innerHTML = '<p style="color:var(--text-dim)">Select exercises first!</p>'; 
-    panel.style.display = 'block'; 
-    return; 
+  if (selectedExercises.size === 0) {
+    content.innerHTML = '<p style="color:var(--text-dim)">Select exercises first!</p>';
+    panel.style.display = 'block';
+    return;
   }
 
   const selExs = EXERCISES.filter(e => selectedExercises.has(e.id))
     .sort((a, b) => b.skills.length - a.skills.length);
 
-  // Categorize exercises for proper sets/reps
-  const compound = []; // heavy multi-joint
-  const power = [];    // explosive
-  const carry = [];    // loaded carries
-  const cardio = [];   // conditioning
-  const mobility = []; // holds/balance
-  const recovery = []; // sauna/cold
+  const compound = [], power = [], carry = [], cardio = [], mobility = [];
 
   const compoundNames = ['Squat','Deadlift','Press','Row','Pull-Up','Thrust','Get-Up'];
   const powerNames = ['Swing','Slam','Jump','Sprint','Burpee','Snatch','Clean','Sledgehammer','Woodchop','Prowler','Sled','Agility'];
   const carryNames = ['Carry','Walk','Farmer'];
-  const cardioNames = ['Treadmill','Stairmaster','Rowing','Swimming','Jog','Laps','Rucked'];
+  const cardioNames = ['Treadmill','Stairmaster','Rowing','Jog','Rucked'];
   const mobilityNames = ['Hold','Hang','Bosu','Balance','Plank','Calf Raise','Band','Face Pull','Lunge'];
-  const recoveryNames = ['Sauna','Cold','Shower'];
 
   selExs.forEach(ex => {
     const n = ex.name;
-    if (recoveryNames.some(k => n.includes(k))) recovery.push(ex);
-    else if (carryNames.some(k => n.includes(k))) carry.push(ex);
+    if (carryNames.some(k => n.includes(k))) carry.push(ex);
     else if (powerNames.some(k => n.includes(k))) power.push(ex);
     else if (cardioNames.some(k => n.includes(k))) cardio.push(ex);
     else if (mobilityNames.some(k => n.includes(k))) mobility.push(ex);
@@ -114,8 +124,7 @@ function generateRoutine(shouldScroll) {
     { title: '⚡ Power & Explosives (Build Speed & Agility)', items: power, sets: '3', reps: '8-12 or 20-30s', rest: '60s' },
     { title: '🎒 Loaded Carries (Build Endurance Under Load)', items: carry, sets: '3', reps: '40m or 45s', rest: '60s' },
     { title: '❤️ Conditioning & Cardio (Build Aerobic Base)', items: cardio, sets: '1', reps: '20-40 min', rest: '—' },
-    { title: '🧘 Mobility, Holds & Accessory', items: mobility, sets: '3', reps: '30-60s hold or 12-15', rest: '45s' },
-    { title: '🧊 Recovery & Adaptation', items: recovery, sets: '1', reps: '5-20 min', rest: '—' }
+    { title: '🧘 Mobility, Holds & Accessory', items: mobility, sets: '3', reps: '30-60s hold or 12-15', rest: '45s' }
   ];
 
   sections.forEach(sec => {
@@ -123,7 +132,7 @@ function generateRoutine(shouldScroll) {
     html += `<div class="routine-section">
       <div class="routine-section-title">${sec.title}</div>`;
     sec.items.forEach(ex => {
-      const skillNames = ex.skills.map(sid => { const s = SKILLS.find(sk => sk.id === sid); return s ? s.name : ''; }).join(', ');
+      const skillNames = ex.skills.filter(sid => GYM_SKILL_IDS.includes(sid)).map(sid => { const s = SKILLS.find(sk => sk.id === sid); return s ? s.name : ''; }).join(', ');
       html += `<div class="routine-row">
         <div class="routine-num">${order++}</div>
         <div class="routine-info">
@@ -140,42 +149,15 @@ function generateRoutine(shouldScroll) {
     html += `</div>`;
   });
 
-  // Add non-gym alternatives for uncovered skills
+  // Non-gym alternatives for uncovered skills
   const covered = getCoveredSkills();
   const uncoveredGym = GYM_SKILL_IDS.filter(id => !covered.has(id));
-  const nonGymAlts = {
-    39: { name: 'Stream & River Crossing (Swimming)', alt: '🏊 Visit a public pool 2-3x/week. Practice freestyle & breaststroke for 20-40 min. If no pool, do 10-min cold water immersion in a bathtub to build water comfort.' },
-    43: { name: 'Cold Exposure Tolerance', alt: '🧊 End every shower with 2-5 min of cold water (as cold as it goes). Progress from 30s → 5 min over weeks. On rest days, do 10-min cold baths if possible.' },
-    44: { name: 'Heat Acclimatization', alt: '🔥 If your gym has a sauna, sit for 15-20 min post-workout. If not, train in an extra hoodie/layers to simulate heat stress (stay hydrated!). Take hot baths on rest days.' }
-  };
-
-  if (uncoveredGym.length > 0) {
-    html += `<div class="routine-section">
-      <div class="routine-section-title">🏠 Non-Gym Alternatives (Do These at Home)</div>`;
-    uncoveredGym.forEach(sid => {
-      const info = nonGymAlts[sid];
-      if (info) {
-        html += `<div class="routine-row" style="border-left:3px solid var(--amber)">
-          <div class="routine-num" style="background:rgba(251,191,36,.15);color:var(--amber)">⚠️</div>
-          <div class="routine-info">
-            <div class="routine-name">${info.name}</div>
-            <div class="routine-skills" style="color:var(--text-dim);font-size:.8rem;margin-top:4px">${info.alt}</div>
-          </div>
-          <div class="routine-prescription">
-            <span class="rx-item"><strong>Daily</strong></span>
-            <span class="rx-item">At home</span>
-          </div>
-        </div>`;
-      }
-    });
-    html += `</div>`;
-  }
 
   html += `<div class="routine-footer">
-    <p>📅 <strong>Duration:</strong> ~90-120 min per gym session + daily home habits</p>
+    <p>📅 <strong>Duration:</strong> ~90-120 min per session</p>
     <p>📈 <strong>Progression:</strong> Add weight/time each week</p>
     <p>⚡ <strong>Frequency:</strong> Full body every gym day</p>
-    ${uncoveredGym.length > 0 ? '<p>🏠 <strong>Home tasks:</strong> Cold showers, heat exposure & swimming cover the remaining skills</p>' : '<p>✅ <strong>All gym skills covered!</strong></p>'}
+    ${uncoveredGym.length > 0 ? `<p>⚠️ <strong>${uncoveredGym.length} skills uncovered</strong> — select more exercises above</p>` : '<p>✅ <strong>All gym-trainable skills covered!</strong></p>'}
   </div>`;
 
   content.innerHTML = html;
@@ -183,12 +165,13 @@ function generateRoutine(shouldScroll) {
   if (shouldScroll !== false) panel.scrollIntoView({ behavior: 'smooth' });
 }
 
-function showNonGymAlternatives() {
-  // This is now integrated into generateRoutine
-}
-
-// Auto-connect on load if code exists
+// Auto-connect and restore on page load
 window.addEventListener('load', () => {
+  // Auto-generate routine from localStorage if we have selections
+  if (selectedExercises.size > 0) {
+    generateRoutine(false);
+  }
+  // Then try cloud sync
   if (syncCode) {
     document.getElementById('syncInput').value = syncCode;
     document.getElementById('syncConnected').style.display = 'flex';
