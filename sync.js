@@ -113,18 +113,75 @@ function generateRoutine(shouldScroll) {
     else compound.push(ex);
   });
 
+  // Per-exercise prescriptions
+  const rxMap = {
+    'Bulgarian Split Squat': { sets:'2', reps:'8 each leg', rest:'3 min' },
+    'Overhead Press': { sets:'2', reps:'8', rest:'3 min' },
+    'Weighted Step-Ups': { sets:'2', reps:'8 each leg', rest:'3 min' },
+    'Barbell Back Squat': { sets:'2', reps:'8', rest:'5 min' },
+    'Barbell Deadlift': { sets:'2', reps:'8', rest:'5 min' },
+    'Barbell Row': { sets:'2', reps:'8', rest:'3 min' },
+    'Zercher Squat': { sets:'2', reps:'8', rest:'5 min' },
+    'Pull-Ups': { sets:'2', reps:'8', rest:'3 min' },
+    'Trap Bar Deadlift': { sets:'2', reps:'8', rest:'5 min' },
+    'Dumbbell Shoulder Press': { sets:'2', reps:'8', rest:'3 min' },
+    'Hip Thrusts': { sets:'2', reps:'8', rest:'3 min' },
+    'Landmine Press': { sets:'2', reps:'8', rest:'3 min' },
+    'Turkish Get-Up': { sets:'2', reps:'3 each side', rest:'3 min' },
+    'Cable Woodchop': { sets:'2', reps:'8 each side', rest:'3 min' },
+    'Burpees': { sets:'2', reps:'8 explosive', rest:'3 min' },
+    'Kettlebell Swing': { sets:'2', reps:'8', rest:'3 min' },
+    'Box Jumps': { sets:'2', reps:'8', rest:'3 min' },
+    'Medicine Ball Slam': { sets:'2', reps:'8', rest:'3 min' },
+    'Sledgehammer Tire Hits': { sets:'2', reps:'8 each side', rest:'3 min' },
+    'Agility Ladder Drills': { sets:'2', reps:'30s max speed', rest:'3 min' },
+    'Sprint Intervals': { sets:'2', reps:'8 × 20s sprints', rest:'5 min' },
+    'Sled Push/Pull': { sets:'2', reps:'30s all-out', rest:'5 min' },
+    'Prowler Push': { sets:'2', reps:'30s all-out', rest:'5 min' },
+    'Sandbag Ground-to-Shoulder': { sets:'2', reps:'8', rest:'3 min' },
+    "Farmer's Walk": { sets:'2', reps:'MAX TIME', rest:'5 min' },
+    'Sandbag Bear Hug Carry': { sets:'2', reps:'MAX TIME', rest:'5 min' },
+    'Suitcase Carry': { sets:'2', reps:'MAX TIME each hand', rest:'3 min' },
+    'Overhead Carry': { sets:'2', reps:'MAX TIME', rest:'3 min' },
+    'Dead Hang': { sets:'2', reps:'Active → failure → Passive → failure', rest:'3 min' },
+    'Plank Holds': { sets:'2', reps:'MAX TIME', rest:'3 min' },
+    'Plate Pinch Hold': { sets:'2', reps:'MAX TIME', rest:'3 min' },
+    'Deep Squat Hold': { sets:'2', reps:'MAX TIME', rest:'3 min' },
+    'Bosu Ball Single-Leg Stand': { sets:'2', reps:'MAX TIME each leg', rest:'3 min' },
+    'Calf Raises': { sets:'2', reps:'15-20', rest:'3 min' },
+    'Lateral Lunges': { sets:'2', reps:'8 each side', rest:'3 min' },
+    'Towel Pull-Ups': { sets:'2', reps:'MAX reps', rest:'3 min' },
+    'Wrist Curls': { sets:'2', reps:'15-20', rest:'3 min' },
+    'Face Pulls': { sets:'2', reps:'15-20', rest:'3 min' },
+    'Resistance Band Pull-Apart': { sets:'2', reps:'15-20', rest:'3 min' },
+    'Goblet Squat': { sets:'2', reps:'8 + hold bottom 10s', rest:'3 min' },
+    'Single-Leg Romanian Deadlift': { sets:'2', reps:'8 each leg', rest:'3 min' },
+    'Rowing Machine': { sets:'1', reps:'20-40 min steady', rest:'—' },
+    'Stairmaster': { sets:'1', reps:'20-40 min steady', rest:'—' },
+    'Weighted Incline Treadmill Walk': { sets:'1', reps:'20-40 min', rest:'—' },
+    'Long Slow Treadmill Jog': { sets:'1', reps:'30-60 min', rest:'—' },
+    'Rucked Stair Climbs': { sets:'1', reps:'20-30 min', rest:'—' },
+    'Battle Ropes': { sets:'2', reps:'30s max effort', rest:'3 min' },
+  };
+  const defaultRx = { sets:'2', reps:'8', rest:'3 min' };
+
+  function getRx(name) {
+    for (const key in rxMap) { if (name.includes(key)) return rxMap[key]; }
+    return defaultRx;
+  }
+
   let html = `<div class="routine-header">
     <h3>🏋️ Your Full-Body Mountain Prep Routine</h3>
-    <p>Perform this every gym day. ${selExs.length} exercises total. Rest 60-90s between sets.</p>
+    <p>Perform this every gym day. ${selExs.length} exercises total. 2 sets each. Rest 3 min (5 min for heavy lifts & carries).</p>
   </div>`;
 
   let order = 1;
   const sections = [
-    { title: '🔥 Compound Lifts (Heavy — Build Raw Strength)', items: compound, sets: '4', reps: '6-8', rest: '90s' },
-    { title: '⚡ Power & Explosives (Build Speed & Agility)', items: power, sets: '3', reps: '8-12 or 20-30s', rest: '60s' },
-    { title: '🎒 Loaded Carries (Build Endurance Under Load)', items: carry, sets: '3', reps: '40m or 45s', rest: '60s' },
-    { title: '❤️ Conditioning & Cardio (Build Aerobic Base)', items: cardio, sets: '1', reps: '20-40 min', rest: '—' },
-    { title: '🧘 Mobility, Holds & Accessory', items: mobility, sets: '3', reps: '30-60s hold or 12-15', rest: '45s' }
+    { title: '🔥 Compound Lifts (Build Strength & Endurance)', items: compound },
+    { title: '⚡ Power & Explosives (Build Speed & Agility)', items: power },
+    { title: '🎒 Loaded Carries (Build Endurance Under Load)', items: carry },
+    { title: '❤️ Conditioning & Cardio (Build Aerobic Base)', items: cardio },
+    { title: '🧘 Mobility, Holds & Accessory', items: mobility }
   ];
 
   sections.forEach(sec => {
@@ -132,6 +189,7 @@ function generateRoutine(shouldScroll) {
     html += `<div class="routine-section">
       <div class="routine-section-title">${sec.title}</div>`;
     sec.items.forEach(ex => {
+      const rx = getRx(ex.name);
       const skillNames = ex.skills.filter(sid => GYM_SKILL_IDS.includes(sid)).map(sid => { const s = SKILLS.find(sk => sk.id === sid); return s ? s.name : ''; }).join(', ');
       html += `<div class="routine-row">
         <div class="routine-num">${order++}</div>
@@ -140,9 +198,9 @@ function generateRoutine(shouldScroll) {
           <div class="routine-skills">→ ${skillNames}</div>
         </div>
         <div class="routine-prescription">
-          <span class="rx-item"><strong>${sec.sets}</strong> sets</span>
-          <span class="rx-item"><strong>${sec.reps}</strong></span>
-          <span class="rx-item">Rest: ${sec.rest}</span>
+          <span class="rx-item"><strong>${rx.sets}</strong> sets</span>
+          <span class="rx-item"><strong>${rx.reps}</strong></span>
+          <span class="rx-item">Rest: ${rx.rest}</span>
         </div>
       </div>`;
     });
