@@ -10,6 +10,8 @@ async function loadFromCloud(code) {
       selectedExercises = new Set(d.selected);
       renderExercises();
       updateProgress();
+      generateRoutine(false);
+      showNonGymAlternatives();
       showSyncMsg('✅ Loaded! ' + d.selected.length + ' exercises synced', 'ok');
     } else {
       showSyncMsg('ℹ️ No saved data for this code yet', 'info');
@@ -63,7 +65,7 @@ toggleExercise = function(id) {
 };
 
 // Generate workout routine
-function generateRoutine() {
+function generateRoutine(shouldScroll) {
   const panel = document.getElementById('routinePanel');
   const content = document.getElementById('routineContent');
   if (selectedExercises.size === 0) { 
@@ -138,15 +140,51 @@ function generateRoutine() {
     html += `</div>`;
   });
 
+  // Add non-gym alternatives for uncovered skills
+  const covered = getCoveredSkills();
+  const uncoveredGym = GYM_SKILL_IDS.filter(id => !covered.has(id));
+  const nonGymAlts = {
+    39: { name: 'Stream & River Crossing (Swimming)', alt: '🏊 Visit a public pool 2-3x/week. Practice freestyle & breaststroke for 20-40 min. If no pool, do 10-min cold water immersion in a bathtub to build water comfort.' },
+    43: { name: 'Cold Exposure Tolerance', alt: '🧊 End every shower with 2-5 min of cold water (as cold as it goes). Progress from 30s → 5 min over weeks. On rest days, do 10-min cold baths if possible.' },
+    44: { name: 'Heat Acclimatization', alt: '🔥 If your gym has a sauna, sit for 15-20 min post-workout. If not, train in an extra hoodie/layers to simulate heat stress (stay hydrated!). Take hot baths on rest days.' }
+  };
+
+  if (uncoveredGym.length > 0) {
+    html += `<div class="routine-section">
+      <div class="routine-section-title">🏠 Non-Gym Alternatives (Do These at Home)</div>`;
+    uncoveredGym.forEach(sid => {
+      const info = nonGymAlts[sid];
+      if (info) {
+        html += `<div class="routine-row" style="border-left:3px solid var(--amber)">
+          <div class="routine-num" style="background:rgba(251,191,36,.15);color:var(--amber)">⚠️</div>
+          <div class="routine-info">
+            <div class="routine-name">${info.name}</div>
+            <div class="routine-skills" style="color:var(--text-dim);font-size:.8rem;margin-top:4px">${info.alt}</div>
+          </div>
+          <div class="routine-prescription">
+            <span class="rx-item"><strong>Daily</strong></span>
+            <span class="rx-item">At home</span>
+          </div>
+        </div>`;
+      }
+    });
+    html += `</div>`;
+  }
+
   html += `<div class="routine-footer">
-    <p>📅 <strong>Duration:</strong> ~90-120 min per session</p>
+    <p>📅 <strong>Duration:</strong> ~90-120 min per gym session + daily home habits</p>
     <p>📈 <strong>Progression:</strong> Add weight/time each week</p>
     <p>⚡ <strong>Frequency:</strong> Full body every gym day</p>
+    ${uncoveredGym.length > 0 ? '<p>🏠 <strong>Home tasks:</strong> Cold showers, heat exposure & swimming cover the remaining skills</p>' : '<p>✅ <strong>All gym skills covered!</strong></p>'}
   </div>`;
 
   content.innerHTML = html;
   panel.style.display = 'block';
-  panel.scrollIntoView({ behavior: 'smooth' });
+  if (shouldScroll !== false) panel.scrollIntoView({ behavior: 'smooth' });
+}
+
+function showNonGymAlternatives() {
+  // This is now integrated into generateRoutine
 }
 
 // Auto-connect on load if code exists
